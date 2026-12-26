@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Infinite-Precision Rod — Text Encoder</title>
+<style>
+:root {
+    color-scheme: light;
+      --bg: #d4e6eda3;
+      --panel: #ffffff;
+      --ink: #1e2430;
+      --muted: #5c6778;
+      --accent: #2c5282;
+      --good: #2f855a;
+      --error: #c53030;
+      --line: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 "Georgia", "Times New Roman", Times, serif;
+}
+
+main {
+  max-width: 720px;
+  margin: auto;
+  padding: 48px 24px 64px;
+}
+
+h1 {
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 12px;
+  letter-spacing: -0.01em;
+  font-family: "Georgia", "Times New Roman", Times, serif;
+}
+
+h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+  font-family: "Georgia", "Times New Roman", Times, serif;
+}
+
+.intro {
+  color: var(--muted);
+  max-width: 640px;
+  margin-bottom: 32px;
+  line-height: 1.65;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 24px;
+  min-width: 0;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 16px 0 6px;
+  font-size: 0.95rem;
+}
+
+textarea,
+input {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--ink);
+  padding: 10px 12px;
+  font: inherit;
+  outline: none;
+}
+
+textarea:focus,
+input:focus {
+  border-color: var(--accent);
+}
+
+textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+button {
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  padding: 9px 16px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.output {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: #f5f5f5;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+  font: 13px/1.6 ui-monospace, "SF Mono", Consolas, monospace;
+  max-height: 190px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.hint,
+.status {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.status {
+  min-height: 1.4em;
+}
+
+.error {
+  color: var(--error);
+}
+
+.success {
+  color: var(--good);
+}
+
+.rod-panel {
+  margin-top: 24px;
+}
+
+.rod {
+  height: 28px;
+  position: relative;
+  margin: 20px 0 8px;
+  border-radius: 2px;
+  background: #e8e8e8;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.rod:before,
+.rod:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.rod:before {
+  left: 0;
+}
+
+.rod:after {
+  right: 0;
+}
+
+.mark {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  background: var(--accent);
+  left: 0;
+}
+
+.rod-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.callout {
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px;
+  background: #f7f7f7;
+  color: var(--ink);
+  border-radius: 0;
+  margin-top: 16px;
+  font-size: 0.95rem;
+}
+
+footer {
+  margin-top: 40px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  main {
+    padding: 32px 16px 48px;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>The Infinite-Precision Rod</h1>
+  <p class="intro">A small thought experiment in information encoding: turn a message into the digits of a number between 0 and 1, imagine that number as a mark on a rod, then recover the message from the digits.</p>
+  <div class="grid">
+    <section class="panel">
+      <h2>1 · Encode a message</h2>
+      <label for="plain">Your message</label>
+      <textarea id="plain" placeholder="Type anything you want to encode…">Hello, Earth!</textarea>
+      <div class="buttons"><button id="encode">Encode as decimal</button></div>
+      <div class="status" id="encStatus" aria-live="polite"></div>
+      <label>Decimal fraction</label>
+      <div class="output" id="encoded" aria-label="Encoded decimal">Your encoded number will appear here.</div>
+      <div class="buttons"><button class="secondary" id="copy" disabled>Copy fraction</button></div>
+      <p class="hint">Format: a sentinel digit, a 10-digit byte count, then each UTF-8 byte as a 3-digit decimal group. Keeping the groups fixed-width preserves every byte, including zeros.</p>
+    </section>
+    <section class="panel">
+      <h2>2 · Decode a fraction</h2>
+      <label for="fraction">Paste the digits after the decimal point</label>
+      <textarea id="fraction" placeholder="Example: 100000000130721011108108111"></textarea>
+      <div class="buttons"><button id="decode">Decode message</button></div>
+      <div class="status" id="decStatus" aria-live="polite"></div>
+      <label>Recovered message</label>
+      <div class="output" id="decoded">Your decoded message will appear here.</div>
+    </section>
+  </div>
+  <section class="panel rod-panel">
+    <h2>3 · The rod visualization</h2>
+    <p class="hint">The red mark represents the encoded fraction's position along a unit-length rod. The drawing can only show a rough approximation: ordinary computer graphics use finite precision and cannot display an arbitrarily tiny position accurately.</p>
+    <div class="rod" aria-label="Unit rod"><div class="mark" id="mark"></div></div>
+    <div class="rod-labels"><span>0</span><span>1 (full rod length)</span></div>
+    <div class="callout" id="rodNote">Encode a message to place its mark on the rod.</div>
+  </section>
+
+
+<script>
+const $ = id => document.getElementById(id);
+let currentDigits = "";
+function encodeText(text) {
+  const bytes = new TextEncoder().encode(text);
+  if (bytes.length > 9999999999) throw new Error("Message is too long for this demo's 10-digit length field.");
+  let digits = "1" + String(bytes.length).padStart(10, "0");
+  for (const b of bytes) digits += String(b).padStart(3, "0");
+  return digits;
+}
+function decodeDigits(raw) {
+  const digits = raw.trim().replace(/^0\./, "").replace(/\s+/g, "");
+  if (!/^\d+$/.test(digits)) throw new Error("Enter only decimal digits (you may include a leading 0.).");
+  if (digits.length < 11 || digits[0] !== "1") throw new Error("This fraction does not have the expected format or is incomplete.");
+  const count = Number(digits.slice(1, 11));
+  const expected = 11 + count * 3;
+  if (!Number.isSafeInteger(count) || digits.length !== expected) {
+    throw new Error(`Length mismatch: header says ${count} bytes, so the fraction must contain ${expected} digits after the decimal point. You supplied ${digits.length}.`);
+  }
+  const bytes = new Uint8Array(count);
+  for (let i = 0; i < count; i++) {
+    const n = Number(digits.slice(11 + i * 3, 14 + i * 3));
+    if (n > 255) throw new Error(`Invalid byte group at position ${i + 1}: ${n}.`);
+    bytes[i] = n;
+  }
+  try { return new TextDecoder("utf-8", {fatal:true}).decode(bytes); }
+  catch { throw new Error("The groups are not valid UTF-8 text."); }
+}
+function updateRod(digits) {
+  currentDigits = digits;
+  // The first 15 fractional digits give a display-only approximation.
+  const prefix = digits.slice(0, 15).padEnd(15, "0");
+  const approx = Number("0." + prefix);
+  const mark = $("mark");
+  mark.style.left = (Math.max(0, Math.min(100, approx * 100))) + "%";
+  $("rodNote").textContent = `Exact encoded fraction: 0.${digits}. The visible mark uses only the first 15 digits as an approximation; later digits cannot be represented by this screen-scale drawing.`;
+}
+$("encode").addEventListener("click", () => {
+  try {
+    const digits = encodeText($("plain").value);
+    $("encoded").textContent = "0." + digits;
+    $("fraction").value = digits;
+    $("encStatus").textContent = `Encoded ${new TextEncoder().encode($("plain").value).length} UTF-8 bytes into ${digits.length} decimal digits.`;
+    $("encStatus").className = "status success";
+    $("copy").disabled = false;
+    updateRod(digits);
+  } catch (e) { $("encStatus").textContent = e.message; $("encStatus").className = "status error"; }
+});
+$("decode").addEventListener("click", () => {
+  try {
+    const message = decodeDigits($("fraction").value);
+    $("decoded").textContent = message;
+    $("decStatus").textContent = "Decoded successfully.";
+    $("decStatus").className = "status success";
+    updateRod($("fraction").value.trim().replace(/^0\./, "").replace(/\s+/g, ""));
+  } catch (e) { $("decoded").textContent = ""; $("decStatus").textContent = e.message; $("decStatus").className = "status error"; }
+});
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText("0." + currentDigits);
+    $("encStatus").textContent = "Fraction copied to clipboard.";
+    $("encStatus").className = "status success";
+  } catch { $("encStatus").textContent = "Clipboard access was blocked by the browser. Select and copy the fraction manually."; }
+});
+$("encode").click();
+</script>
+</body>
+</html>
