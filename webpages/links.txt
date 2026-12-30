@@ -4,7 +4,7 @@ https://namingschemes.com/Main_Page
 # Information sources
 https://news.ycombinator.com/
 https://ourworldindata.org/
-https://lwn.net/s
+https://lwn.net/
 
 # Data
 https://fred.stlouisfed.org/
