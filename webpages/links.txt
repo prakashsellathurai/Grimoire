@@ -16,5 +16,5 @@ https://www.bogleheads.org/wiki/Asset_allocation#Stocks_and_bonds
 https://cacm.acm.org/research/the-tail-at-scale/
 
 #Essential Knowledge
-https://mitpress.mit.edu/series/mit-press-essential-knowledge-series/?page_number=1
+https://mitpress.mit.edu/series/mit-press-essential-knowledge-series/
 https://academic.oup.com/very-short-introductions
