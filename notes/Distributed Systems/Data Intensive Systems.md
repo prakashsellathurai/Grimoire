@@ -17,3 +17,5 @@ A commercial transaction that took place is stored in a database hence the term 
 
 Data Warehousing is the separate database where analytics is ran since each product data is spread across multiple operational systems and schema may not be good for OLAP systems in addition with expensive query that may affect OLTP. Data Warehous receives continuous stream of updates via ETL Extract transform and load or ELT (where load and transform step is swapped). The Data lake is centralized repository holds  a copy of data obtained via ETL process . diffrence from datawarehouse is simply datalake is the collection of database records, encoded in avro or parquet, it may also contain images, videos and embeddings etc.
 
+As a general rule high level abstractions tend to oriented towards particular use case if your needs are met use high level abstraction if none exists built it yourself
+
